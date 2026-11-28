@@ -18,7 +18,12 @@ jobs:
       - name: Scarica i livelli del Comune
         run: |
           mkdir -p dati
-          curl -fsSL --max-time 30 -A "Mozilla/5.0 (X11; Linux x86_64)" "https://dati.venezia.it/sites/default/files/dataset/opendata/livello.json" -o dati/nuovo.json
+          curl -fsSL --retry 3 --retry-delay 5 --max-time 40 \
+            -A "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36" \
+            -H "Accept: application/json,text/plain,*/*" \
+            -H "Accept-Language: it-IT,it;q=0.9" \
+            -H "Referer: https://dati.venezia.it/" \
+            "https://dati.venezia.it/sites/default/files/dataset/opendata/livello.json" -o dati/nuovo.json
           python3 -c "import json; d=json.load(open('dati/nuovo.json')); assert isinstance(d, list) and len(d) > 0"
           mv dati/nuovo.json dati/livello.json
 
