@@ -1353,9 +1353,16 @@
     "https://api.allorigins.win/raw?url=" + encodeURIComponent(URL_DATI_MAREA),
     URL_INTERNO_MAREA
   ];
+  let diagMarea = [];
   function scaricaLivelli() {
+    diagMarea = [];
     return FONTI_MAREA.reduce(function (catena, url) {
-      return catena.catch(function () { return scaricaDa(url); });
+      return catena.catch(function () {
+        return scaricaDa(url).catch(function (e) {
+          diagMarea.push((url.indexOf("corsproxy") >= 0 ? "corsproxy" : url.indexOf("allorigins") >= 0 ? "allorigins" : url.indexOf("dati/") === 0 ? "file GitHub" : "Comune diretto") + ": " + (e && e.message ? e.message : "errore"));
+          throw e;
+        });
+      });
     }, Promise.reject(new Error("inizio")));
   }
 
@@ -1454,6 +1461,12 @@
 
   function mostraElencoMaree() {
     listaMaree.innerHTML = "";
+    if (diagMarea.length) {
+      const d = document.createElement("div");
+      d.style.cssText = "font-size:12px;color:#b71c1c;padding:6px 8px;";
+      d.textContent = "Fonti non riuscite - " + diagMarea.join(" | ") + " (v. 28/11)";
+      listaMaree.appendChild(d);
+    }
     stazioniConDistanza().forEach(function (x) {
       const riga = document.createElement("div");
       riga.className = "rigaLimite";
