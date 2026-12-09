@@ -486,8 +486,30 @@
 
 <header>
   <h1>Laguna di Venezia</h1>
+  <button id="btnInstalla" type="button" style="display:none;background:#fff;color:#0b4f7c;border:0;border-radius:14px;padding:5px 12px;font-size:13px;font-weight:700;flex-shrink:0;margin:0 8px;">Installa app</button>
   <span id="stato">GPS: in attesa...</span>
 </header>
+<script>
+  // Tasto "Installa app": compare solo in Chrome quando l'app si può installare e non è già installata
+  let invitoInstalla = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    invitoInstalla = e;
+    document.getElementById("btnInstalla").style.display = "inline-block";
+  });
+  document.getElementById("btnInstalla").addEventListener("click", function () {
+    if (!invitoInstalla) { return; }
+    invitoInstalla.prompt();
+    invitoInstalla.userChoice.then(function () {
+      invitoInstalla = null;
+      document.getElementById("btnInstalla").style.display = "none";
+    });
+  });
+  window.addEventListener("appinstalled", function () {
+    document.getElementById("btnInstalla").style.display = "none";
+  });
+
+</script>
 
 <div id="wrapMappa"><div id="mappa"></div></div>
 
