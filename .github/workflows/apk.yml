@@ -1,0 +1,92 @@
+name: Crea APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "manifest.webmanifest"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prendi il sito
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Strumenti immagini
+        run: sudo apt-get install -y imagemagick
+
+      - name: Prepara la cartella dell'app
+        run: |
+          mkdir -p build/www
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png build/www/
+          cp icon-512.png icon-maskable-512.png build/
+          cd build
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.notinpu82.laguna",
+            "appName": "Laguna di Venezia",
+            "webDir": "www",
+            "plugins": {
+              "CapacitorHttp": { "enabled": true }
+            }
+          }
+          JSON
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+
+      - name: Permessi (posizione, schermo acceso)
+        run: |
+          M=build/android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />#' "$M"
+          grep -q ACCESS_FINE_LOCATION "$M"
+
+      - name: Icona dell'app
+        run: |
+          R=build/android/app/src/main/res
+          size() { echo "$1 $2 $3"; }
+          for d in "mdpi 48 108" "hdpi 72 162" "xhdpi 96 216" "xxhdpi 144 324" "xxxhdpi 192 432"; do
+            set -- $d
+            convert build/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
+            convert build/icon-512.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher_round.png
+            convert build/icon-maskable-512.png -resize ${3}x${3} $R/mipmap-$1/ic_launcher_foreground.png
+          done
+          cat > $R/values/ic_launcher_background.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#0b4f7c</color>
+          </resources>
+          XML
+
+      - name: Costruisci l'APK
+        run: |
+          cd build
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Pubblica l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/android/app/build/outputs/apk/debug/app-debug.apk laguna-di-venezia.apk
+          gh release delete apk-ultimo --cleanup-tag -y || true
+          gh release create apk-ultimo laguna-di-venezia.apk --title "App Laguna di Venezia (APK)" --notes "Scarica laguna-di-venezia.apk e installalo sul telefono."
