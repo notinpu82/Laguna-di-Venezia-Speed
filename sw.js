@@ -1,20 +1,52 @@
-// Pesca in Laguna: funziona anche senza internet (in giocatore singolo)
-const CACHE = 'pesca-v27';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './dati1.js', './dati2.js', './dati3.js', './dati4.js', './dati5.js', './dati6.js', './dati7.js', './dati8.js', './dati9.js', './dati10.js', './dati11.js', './dati12.js', './dati13.js', './dati14.js'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+// Service worker dell'app Laguna di Venezia.
+// Con la rete si prende sempre la versione più nuova; senza rete si usa la copia salvata.
+// Cambiare VERSIONE se vuoi forzare la pulizia della copia salvata.
+const VERSIONE = "laguna-v1";
+const GUSCIO = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(VERSIONE).then(function (cache) {
+    return Promise.all(GUSCIO.map(function (u) { return cache.add(u).catch(function () {}); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (nomi) {
+    return Promise.all(nomi.filter(function (n) { return n !== VERSIONE; }).map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
 });
-// prima prova internet (così arrivano gli aggiornamenti), se manca usa la copia salvata
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || r.url.startsWith('ws')) return;
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
-      return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('./index.html')))
-  );
+
+self.addEventListener("fetch", function (e) {
+  const req = e.request;
+  if (req.method !== "GET") { return; }
+  const url = new URL(req.url);
+
+  // Librerie esterne (Leaflet): prima la copia salvata, poi la rete
+  if (url.hostname === "unpkg.com") {
+    e.respondWith(caches.match(req).then(function (trovata) {
+      if (trovata) { return trovata; }
+      return fetch(req).then(function (risp) {
+        const copia = risp.clone();
+        caches.open(VERSIONE).then(function (cache) { cache.put(req, copia); });
+        return risp;
+      });
+    }));
+    return;
+  }
+
+  // Tutto ciò che è del sito (app, marea, icone): prima la rete, poi la copia salvata se sei senza rete
+  if (url.origin === self.location.origin) {
+    e.respondWith(fetch(req, { cache: "no-store" }).then(function (risp) {
+      if (risp && risp.ok) {
+        const copia = risp.clone();
+        caches.open(VERSIONE).then(function (cache) { cache.put(req, copia); });
+      }
+      return risp;
+    }).catch(function () {
+      return caches.match(req).then(function (trovata) {
+        return trovata || (req.mode === "navigate" ? caches.match("index.html") : Response.error());
+      });
+    }));
+  }
+  // Mappe, vento e meteo (altri siti) non passano di qui: le gestisce il browser.
 });
