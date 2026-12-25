@@ -63,6 +63,7 @@ body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!im
 #main:active{transform:scale(.95)}
 #back{position:absolute;left:10px;bottom:12px;height:44px;padding:0 18px;border-radius:22px;font-size:17px;font-weight:600;display:none}
 #back.on{display:block}
+#boatb{position:absolute;left:236px;bottom:14px;height:42px;padding:0 14px;border-radius:21px;font-size:16px;font-weight:700;display:none}#boatb.on{display:block}
 #trl,#tspd{position:absolute;right:128px;height:42px;padding:0 16px;border-radius:21px;font-size:16px;font-weight:700;display:none}#trl{bottom:14px}#tspd{bottom:62px}#trl.on,#tspd.on{display:block}
 #pull{position:absolute;left:118px;bottom:12px;height:44px;padding:0 18px;border-radius:22px;font-size:17px;font-weight:600;display:none;touch-action:none}
 #pull.on{display:block}#pull:active{background:rgba(255,255,255,.25)}
@@ -208,7 +209,7 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <button id="back" class="panel">↩ Ritira</button>
   <button id="pull" class="panel">⟲ Avvicina</button>
   <button id="main">LANCIA</button>
-  <button id="trl" class="panel">🚤 Traina</button>
+  <button id="trl" class="panel">🚤 Traina</button><button id="boatb" class="panel">⛵ Barca</button>
   <button id="tspd" class="panel">⛵ Media</button>
 </div>
 <div id="menu" class="ov on"><div class="mtop"><button class="btn" id="m-snd">Suoni: sì</button><button class="btn" id="m-mode">Modalità</button><button class="btn" id="m-tut">Tutorial</button><button class="btn" id="m-save">Salvataggio</button><button class="btn" id="m-obs">Segna ostacoli</button></div><div class="mm">
@@ -2120,7 +2121,14 @@ const BAITS={
  moschera:{lv:3,wt:'d',n:'Moschera (camolera)',p:18,q:1,w:{temolo:18,fario:12,cavedano:10,vairone:8,salmerino:8,trota:8,alborella:6}},
  minnowtorr:{lv:3,wt:'d',n:'Minnow da torrente',p:30,q:1,art:1,spin:1,w:{persnilo:8,mahseer:8,salmone:5,fario:20,marmorata:18,ibrido:12,trota:10,cavedano:6,persico:4,salpino:3}},
  ninfa:{lv:4,wt:'d',n:'Ninfa piombata',p:15,q:1,art:1,fly:1,w:{temolo:25,fario:20,ibrido:8,salmerino:10,trota:8,vairone:4,salpino:6}},
- secca:{lv:4,wt:'d',n:'Mosca secca',p:15,q:1,art:1,fly:1,w:{temolo:22,fario:18,salmerino:8,cavedano:8,vairone:6,trota:6,salpino:5}},
+ adams:{lv:3,wt:'d',n:'Mosca secca Adams',p:14,q:1,art:1,fly:1,dry:1,w:{fario:16,trota:12,temolo:18,salmerino:8,salpino:6,cavedano:6}},
+ maggio:{lv:5,wt:'d',n:'Mosca di maggio (effimera)',p:16,q:1,art:1,fly:1,dry:1,w:{fario:22,trota:14,temolo:12,marmorata:6,cavedano:8}},
+ sedge:{lv:4,wt:'d',n:'Sedge (tricottero)',p:14,q:1,art:1,fly:1,dry:1,w:{fario:16,temolo:14,trota:10,salmerino:8,salmone:3}},
+ pheasant:{lv:3,wt:'d',n:'Ninfa Pheasant Tail',p:12,q:1,art:1,fly:1,w:{temolo:20,fario:16,trota:14,salmerino:10,salpino:8,vairone:5}},
+ woolly:{lv:5,wt:'d',n:'Streamer Woolly Bugger',p:16,q:1,art:1,fly:1,w:{trota:16,fario:14,marmorata:10,bass:10,persico:8,salmone:6,salpino:6,trotalac:8}},
+ muddler:{lv:6,wt:'d',n:'Muddler Minnow',p:16,q:1,art:1,fly:1,w:{marmorata:12,fario:12,trota:10,luccio:4,bass:8,mahseer:4}},
+ salmfly:{lv:8,wt:'d',n:'Mosca da salmone (Green Highlander)',p:28,q:1,art:1,fly:1,big:1.2,w:{salmone:28,salmonere:10,fario:6}},
+ secca:{lv:4,wt:'d',n:'Mosca secca',p:15,q:1,art:1,fly:1,dry:1,w:{temolo:22,fario:18,salmerino:8,cavedano:8,vairone:6,trota:6,salpino:5}},
  streamer:{lv:5,wt:'d',n:'Streamer',p:20,q:1,art:1,fly:1,big:1.4,w:{salmone:12,salmonere:6,marmorata:20,fario:14,trotalac:10,luccio:6,persico:6,ibrido:10,salpino:6}},
  cannocchia:{lv:4,wt:'s',n:'Cannocchia',p:30,q:5,big:1.4,w:{orata:22,branzino:16,ombrina:12,corvina:10,sarago:8,mormora:6,sogliola:5,rombo:4,scorfano:4}},
  moleca:{lv:5,wt:'s',n:'Moleca (granchio molle)',p:40,q:5,big:1.5,w:{orata:25,branzino:20,corvina:12,ombrina:12,sarago:8,anguilla:6,grongo:5}},
@@ -2183,7 +2191,7 @@ const GEAR={
   {id:'h1o',lv:4,n:'Amo 1/0',p:40,min:2,max:25,d:'Solo pesci molto grossi'}]
 };
 /* Catalogo canne di marca: [marca, modello, tipo, livello qualità 1-5, [[lunghezza m, casting/potenza, prezzo €], ...]] — misure dai cataloghi, prezzi indicativi */
-const RTYPE={roub:{n:'Roubaisienne / fissa',w:'e',lv:1,c:0,kg:2.5,L:9,cw:12,u:''},bolo:{n:'Bolognese',w:'e',lv:1,c:30,kg:3,L:5,cw:25,u:'g'},ingl:{n:'Inglese / match',w:'e',lv:3,c:50,kg:4,L:4.2,cw:20,u:'g'},trota:{n:'Trota lago',w:'d',lv:2,c:40,kg:2.5,L:4,cw:20,u:'g'},spin:{n:'Spinning',w:'e',lv:2,c:45,kg:5,L:2.4,cw:30,u:'g'},feeder:{n:'Feeder',w:'d',lv:3,c:55,kg:6,L:3.6,cw:100,u:'g'},carp:{n:'Carpfishing',w:'d',lv:4,c:70,kg:15,L:3.6,cw:3,u:'lb'},surf:{n:'Surfcasting',w:'s',lv:5,c:60,kg:10,L:4.5,cw:200,u:'g'},egi:{n:'Eging (calamari)',w:'s',lv:3,c:35,kg:3,L:2.4,cw:3.5,u:'egi'},barca:{n:'Barca / molo',w:'s',lv:2,c:35,kg:5,L:4,cw:150,u:'g'},bole:{n:'Bolentino / jigging',w:'s',lv:5,c:30,kg:15,L:2.1,cw:200,u:'g'},mosca:{n:'Mosca (coda di topo)',w:'d',lv:3,c:22,kg:2,L:2.75,cw:5,u:'AFTM'},torr:{n:'Torrente / tremarella',w:'d',lv:2,c:18,kg:2.5,L:5,cw:15,u:'g'},bigg:{n:'Big game / traina',w:'s',lv:8,c:40,kg:40,L:2.1,cw:50,u:'lb'},casting:{n:'Baitcasting (America)',w:'e',lv:4,c:45,kg:7,L:2.1,cw:40,u:'g'},popping:{n:'Popping GT (tropici)',w:'s',lv:8,c:55,kg:30,L:2.4,cw:150,u:'g'},flats:{n:'Mosca mare (flats)',w:'s',lv:6,c:28,kg:7,L:2.75,cw:9,u:'AFTM'},monster:{n:'Monster fishing (Thailandia)',w:'d',lv:7,c:50,kg:30,L:2.7,cw:300,u:'g'},tenkara:{n:'Tenkara (Giappone)',w:'d',lv:3,c:9,kg:1.5,L:3.6,cw:4,u:'LL'}};
+const RTYPE={roub:{n:'Roubaisienne / fissa',w:'e',lv:1,c:0,kg:2.5,L:9,cw:12,u:''},bolo:{n:'Bolognese',w:'e',lv:1,c:30,kg:3,L:5,cw:25,u:'g'},ingl:{n:'Inglese / match',w:'e',lv:3,c:50,kg:4,L:4.2,cw:20,u:'g'},trota:{n:'Trota lago',w:'d',lv:2,c:40,kg:2.5,L:4,cw:20,u:'g'},spin:{n:'Spinning',w:'e',lv:2,c:45,kg:5,L:2.4,cw:30,u:'g'},feeder:{n:'Feeder',w:'d',lv:3,c:55,kg:6,L:3.6,cw:100,u:'g'},carp:{n:'Carpfishing',w:'d',lv:4,c:70,kg:15,L:3.6,cw:3,u:'lb'},surf:{n:'Surfcasting',w:'s',lv:5,c:60,kg:10,L:4.5,cw:200,u:'g'},egi:{n:'Eging (calamari)',w:'s',lv:3,c:35,kg:3,L:2.4,cw:3.5,u:'egi'},barca:{n:'Barca / molo',w:'s',lv:2,c:35,kg:5,L:4,cw:150,u:'g'},bole:{n:'Bolentino / jigging',w:'s',lv:5,c:30,kg:15,L:2.1,cw:200,u:'g'},mosca:{n:'Mosca (coda di topo)',w:'d',lv:3,c:22,kg:2,L:2.75,cw:5,u:'AFTM'},torr:{n:'Torrente / tremarella',w:'d',lv:2,c:18,kg:2.5,L:5,cw:15,u:'g'},bigg:{n:'Big game / traina',w:'s',lv:8,c:40,kg:40,L:2.1,cw:50,u:'lb'},casting:{n:'Baitcasting (America)',w:'e',lv:4,c:45,kg:7,L:2.1,cw:40,u:'g'},popping:{n:'Popping GT (tropici)',w:'s',lv:8,c:55,kg:30,L:2.4,cw:150,u:'g'},flats:{n:'Mosca mare (flats)',w:'s',lv:6,c:28,kg:7,L:2.75,cw:9,u:'AFTM'},monster:{n:'Monster fishing (Thailandia)',w:'d',lv:7,c:50,kg:30,L:2.7,cw:300,u:'g'},spey:{n:'Mosca a due mani (spey, salmone)',w:'d',lv:8,c:32,kg:9,L:4.2,cw:10,u:'AFTM'},tenkara:{n:'Tenkara (Giappone)',w:'d',lv:3,c:9,kg:1.5,L:3.6,cw:4,u:'LL'}};
 const RCAT=[
  ['Lineaesse','Fissa Tele','roub',1,[[4,'fissa',15],[5,'fissa',19],[6,'fissa',25],[7,'fissa',32]]],
  ['Colmix','Fissa Carbon Light','roub',2,[[6,'fissa',60],[7,'fissa',75],[8,'fissa',90]]],
@@ -2292,6 +2300,8 @@ const RCAT=[
  ['Sage-o','Fondazione','mosca',3,[[2.75,'5',380],[3.05,'6',400]]],
  ['Grayz','Streamflex','mosca',3,[[2.75,'7',300]]],
  ['Hardi','Zenit','mosca',4,[[2.9,'5',650]]],
+ ['Orvys','Mission Spey','spey',2,[[4.1,'8',480],[4.3,'9',520]]],
+ ['Hardi','Marksman Spey','spey',4,[[4.3,'9',950]]],
  ['Trabocco','Torrente Tele','torr',1,[[4,'5-20',40],[5,'5-20',50]]],
  ['Colmix','Camolera','torr',2,[[4.5,'5-25',90]]],
  ['Mylo','Tremarella Pro','torr',3,[[5,'3-15',160],[6,'3-15',190]]],
@@ -2318,7 +2328,7 @@ const RCAT=[
   cast:Math.round(T.c*lf*(1+.06*(q-1))),kg:+(T.kg*(t==='carp'?top/3:pf)*(1+.08*(q-1))).toFixed(1),
   d:T.n+' · '+cw+' '+T.u+' · '+['','base','buona','ottima','top','gara'][q]};
  if(t==='roub'){r.pole=1;r.cast=Math.round(L)+1;r.kg=+((isNaN(top)?2:top/5)*(1+.08*(q-1))).toFixed(1);r.d=T.n+' · '+cw+' · '+['','base','buona','ottima','top','gara'][q]+' · senza mulinello'}
- if(t==='spin'||t==='bole'||t==='bigg'||t==='casting'||t==='popping')r.spin=1;if(t==='mosca'||t==='flats'||t==='tenkara')r.fly=1;if(t==='torr')r.trout=+(1.2+.05*q).toFixed(2);if(t==='trota')r.trout=+(1.25+.05*q).toFixed(2);if(t==='feeder')r.feed=+(1+.1*(q-1)).toFixed(2);if(t==='egi')r.sq=+(1.9+.1*q).toFixed(1);
+ if(t==='spin'||t==='bole'||t==='bigg'||t==='casting'||t==='popping')r.spin=1;if(t==='mosca'||t==='flats'||t==='tenkara'||t==='spey')r.fly=1;if(t==='torr')r.trout=+(1.2+.05*q).toFixed(2);if(t==='trota')r.trout=+(1.25+.05*q).toFixed(2);if(t==='feeder')r.feed=+(1+.1*(q-1)).toFixed(2);if(t==='egi')r.sq=+(1.9+.1*q).toFixed(1);
  GEAR.rod.push(r)}}
  const gm={bolo:'bolo',molo:'barca',ingl:'ingl',cala:'egi',surf:'surf',trotal:'trota',spin:'spin',feeder:'feeder',carp:'carp'};for(const r of GEAR.rod)if(!r.br){r.br='Generica';r.ty=gm[r.id]}})();
 /* Mulinelli di marca: [marca, modello, qualità, [[taglia, frizione kg, rapporto, metri di filo, prezzo €]]] — dati dai cataloghi, prezzi indicativi */
@@ -2605,7 +2615,23 @@ for(let i=0;i<80;i++)spark.push({d:3+57*Math.random()**.7,x:Math.random(),age:Ma
 
 function msg(s,ms){const m=$('msg');m.textContent=s;m.classList.add('on');msgT=t+(ms||1.6)}
 let stT=0;function stateText(s){const e=$('state');e.textContent=s;clearTimeout(stT);if(/^Tieni premuto LANCIA/.test(s)){e.style.visibility='hidden';stT=setTimeout(()=>{if(e.textContent===s&&st==='idle')e.style.visibility=''},30000)}else e.style.visibility=''}
-function trollHud(){try{const bt=BOATS.includes(Lc().area);$('trl').classList.toggle('on',bt&&(st==='idle'||(st==='waiting'&&troll)));$('trl').textContent=troll&&st==='waiting'?'⏹ Ferma traina':'🚤 Traina';$('tspd').classList.toggle('on',!!troll&&st==='waiting');$('tspd').textContent=TSPD[trollSpd]}catch(e){}}
+const boatOk=()=>{const l=Lc();return !BOATS.includes(l.area)&&!l.cur&&!l.ice&&(!l.far||l.far>=40)&&!inTour()};
+const boatRent=()=>save.boat&&save.boat.loc===save.loc&&save.boat.until>save.clock;
+const BY=()=>boatRent()&&save.boat.out&&!inTour()?save.boat.y:0;
+const boatCost=()=>Lc().water==='s'?60:35;
+function drawBoatEdge(){cx.save();cx.fillStyle='#ecebe6';cx.beginPath();cx.moveTo(0,H*.86);cx.quadraticCurveTo(W*.5,H*.8,W,H*.9);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
+ cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.moveTo(0,H*.86);cx.quadraticCurveTo(W*.5,H*.8,W,H*.9);cx.lineTo(W,H*.92);cx.quadraticCurveTo(W*.5,H*.83,0,H*.885);cx.fill();
+ cx.strokeStyle='#c9ccd0';cx.lineWidth=4;cx.beginPath();cx.moveTo(W*.04,H*.83);cx.quadraticCurveTo(W*.3,H*.76,W*.42,H*.8);cx.stroke();cx.beginPath();cx.moveTo(W*.08,H*.86);cx.lineTo(W*.08,H*.8);cx.moveTo(W*.38,H*.83);cx.lineTo(W*.38,H*.79);cx.stroke();cx.restore()}
+function drawEcho(){const x=12,y=H*.3,w=118,h=72,d=spot&&st!=='idle'?spot.d:depthAt(POSTS[save.post].x,BY()+2),sec=Math.floor(save.clock/2e4),n=Math.min(5,Math.round(activity(now())*2+seeded(sec)*1.5));
+ cx.save();cx.fillStyle='rgba(8,20,40,.82)';cx.fillRect(x,y,w,h);cx.strokeStyle='#4fd1ff';cx.strokeRect(x,y,w,h);
+ cx.fillStyle='#c98a3a';cx.beginPath();cx.moveTo(x,y+h);for(let i=0;i<=12;i++)cx.lineTo(x+i*w/12,y+h*.82+Math.sin(i+sec*.3)*3);cx.lineTo(x+w,y+h);cx.fill();
+ cx.strokeStyle='#ffcf4a';cx.lineWidth=2;for(let i=0;i<n;i++){const fx=x+10+seeded(sec*7+i)*(w-20),fy=y+14+seeded(sec*11+i)*h*.55;cx.beginPath();cx.arc(fx,fy,5,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
+ cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='left';cx.fillText('ECO '+d.toFixed(1)+' m · 🐟'+n,x+5,y+13);cx.restore()}
+function boatClick(){if(st!=='idle'){msg('Prima ritira la lenza',1.4);return}
+ if(!boatRent()){const c=boatCost();if(save.coins<c){msg('Il noleggio costa '+c+' €: non ti bastano',2);return}save.coins-=c;const d=now(),end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0);save.boat={loc:save.loc,until:save.clock+(end-d),y:Math.round(Math.min(30,(Lc().far||MH||60)*.4)),out:1};target=null;msg('Barca noleggiata ('+c+' €): sei a '+save.boat.y+' m dalla riva',2.4)}
+ else{save.boat.out=save.boat.out?0:1;target=null;msg(save.boat.out?'Al largo: '+save.boat.y+' m dalla riva':'Sei tornato a riva',1.6)}
+ store();hud()}
+function trollHud(){try{$('boatb').classList.toggle('on',boatOk()&&st==='idle');$('boatb').textContent=boatRent()?(save.boat.out?'⛵ Torna a riva':'⛵ Vai al largo'):'⛵ Barca '+boatCost()+' €';const bt=BOATS.includes(Lc().area);$('trl').classList.toggle('on',bt&&(st==='idle'||(st==='waiting'&&troll)));$('trl').textContent=troll&&st==='waiting'?'⏹ Ferma traina':'🚤 Traina';$('tspd').classList.toggle('on',!!troll&&st==='waiting');$('tspd').textContent=TSPD[trollSpd]}catch(e){}}
 function hud(){trollHud();
  const lv=1+Math.floor(save.xp/100);$('lvn').textContent=lv;
  $('lv').style.setProperty('--p',(save.xp%100)+'%');
@@ -2647,6 +2673,7 @@ function pickFish(){
 function tip(){
  let x=W*.62,y=H*.24;
  if(st==='charging'){x+=power*W*.0012;y-=power*H*.0009}
+ if(st==='flycast'&&fc){const m=flyM();x+=(m-50)*W*.0016;y-=Math.abs(m-50)*H*.0012}
  if(st==='fight'){const dx=fx-x,dy=fy-y,l=Math.hypot(dx,dy)||1,b=Math.min(T,100)*H*.0016;x+=dx/l*b;y+=dy/l*b}
  return{x,y};
 }
@@ -2664,13 +2691,16 @@ main.addEventListener('pointerdown',e=>{
   if(G('rod').fly&&!BAITS[save.bait].fly){msg('Con la canna da mosca servono le mosche',1.8);stateText('Scegli una ninfa, una mosca secca o uno streamer');return}
   if(BAITS[save.bait].spin&&!G('rod').spin){msg('Serve la canna da spinning',1.8);stateText('Gli artificiali si lanciano con una canna da spinning');return}
   if(!licOk()){msg(save.lic!==now().getFullYear()?'Ti serve la licenza di pesca (35 €/anno)':'Ti serve il permesso giornaliero della riserva (10 €)',2.4);stateText('Non hai abbastanza soldi per licenza o permesso');return}
-  st='charging';power=0;pdir=1;$('power').classList.add('on');if(target){const r=G('rod'),td=Math.hypot(target.x-POSTS[save.post].x,target.y);$('ptick').style.display='block';$('ptick').style.left=Math.max(0,Math.min(100,(td-4)/(castMax()-4)*100))+'%'}hud();stateText('Lascia il tasto per lanciare');
+  if(G('rod').fly&&!Lc().ice&&G('rod').ty!=='tenkara'){st='flycast';fc={t:0,k:0,q:[]};$('power').classList.add('on');hud();stateText('Falsi lanci: tocca LANCIA quando la coda è distesa (pallino alle estremità)');return}
+  st='charging';power=0;pdir=1;$('power').classList.add('on');if(target){const r=G('rod'),td=Math.hypot(target.x-POSTS[save.post].x,target.y-BY());$('ptick').style.display='block';$('ptick').style.left=Math.max(0,Math.min(100,(td-4)/(castMax()-4)*100))+'%'}hud();stateText('Lascia il tasto per lanciare');
  }
+ else if(st==='flycast')flyTap();
  else if(st==='waiting')strike();
  else if(st==='fight')reel=true;
 });
 const up=()=>{if(st==='charging')doCast();reel=false};
 main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);main.addEventListener('pointerleave',()=>{reel=false});
+$('boatb').addEventListener('click',e=>{e.stopPropagation();boatClick()});
 $('trl').addEventListener('click',()=>{if(troll&&st==='waiting')trollStop();else trollStart()});
 $('tspd').addEventListener('click',()=>{trollSpd=trollSpd%3+1;hud();stateText('Velocità di traina: '+TSPD[trollSpd]+' · lenta: dentici e ricciole · media: tonni e lampughe · veloce: wahoo e marlin')});
 $('back').addEventListener('click',()=>{troll=0;if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
@@ -2707,10 +2737,11 @@ let mgeo=null;
 $('mcv').addEventListener('pointerdown',e=>{if(!mgeo)return;const r=$('mcv').getBoundingClientRect(),X=(e.clientX-r.left-mgeo.ox)/mgeo.s,Y=(mgeo.oy-(e.clientY-r.top))/mgeo.s;
  for(let i=0;i<Lc().posts.length;i++)if(Math.hypot(X-Lc().posts[i].x,Y)<8){save.post=i;target=null;store();renderMap();return}
  if(Y<3||X<0||X>MW||Y>MH)return;if(Lc().far&&Y>Lc().far-1.5){msg('Lì c\'è l\'argine opposto',1.4);return}const px=POSTS[save.post].x,rc=castMax();
- if(Math.hypot(X-px,Y)>rc){msg('Troppo lontano per la tua canna',1.4);return}
+ if(BY()&&Y<BY()+1){msg('Dietro la barca no: scegli un punto davanti',1.6);return}
+ if(Math.hypot(X-px,Y-BY())>rc){msg('Troppo lontano per la tua canna',1.4);return}
  {const m=mapLand(X,Y);if(m===2){msg('Da questa postazione lì non ci arrivi: cambia postazione',1.8);return}if(m===1){msg('Lì c\'è terra: scegli un punto in acqua',1.6);return}}
  target={x:X,y:Y};renderMap()});
-function scrOf(wx,wy){const px=POSTS[save.post].x,d=Math.max(3,Math.hypot(wx-px,wy)),sx=W*.45+Math.atan2(wx-px,wy)*W*.25;return{sx,sy:yAt(d),out:sx<W*.04||sx>W*.88}}
+function scrOf(wx,wy){const px=POSTS[save.post].x,oy=BY(),d=Math.max(3,Math.hypot(wx-px,wy-oy)),sx=W*.45+Math.atan2(wx-px,wy-oy)*W*.25;return{sx,sy:yAt(d),out:sx<W*.04||sx>W*.88||wy<oy+1}}
 function mapLand(wx,wy){if(Lc().ice)return 0;const p=scrOf(wx,wy);if(p.out)return 2;return landAt(p.sx,p.sy)?1:0}
 function depthCol(d){const t=Math.min(1,d/(Lc().dmax||13));const a=[190,232,222],b=[8,52,86];return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
 function renderMap(){
@@ -2724,11 +2755,11 @@ function renderMap(){
  g.fillStyle='rgba(255,255,255,.85)';g.font='600 13px "Barlow Condensed",sans-serif';g.fillText(LL.top,ox+MW*s/2,16);
  g.textAlign='left';for(const dd of(LL.cont||[1,2,4,6,8,10])){for(let y=1;y<MH;y+=.5){if(depthAt(LL.cx,y)>=dd){g.fillStyle=dd>=(LL.dmax||13)*.45?'rgba(255,255,255,.85)':'rgba(10,40,60,.85)';g.fillText(dd+' m',ox+4,oy-y*s+4);break}}}
  g.textAlign='center';for(const [tx,x,y,lt] of LL.marks){g.fillStyle=lt?'rgba(255,255,255,.85)':'rgba(10,40,60,.85)';g.fillText(tx,ox+x*s,oy-y*s+4)}
- const pp=POSTS[save.post],rc=castMax();g.strokeStyle='rgba(255,201,74,.8)';g.setLineDash([6,5]);g.lineWidth=2;g.beginPath();g.arc(ox+pp.x*s,oy,rc*s,Math.PI,0);g.stroke();g.setLineDash([]);
+ const pp=POSTS[save.post],rc=castMax();g.strokeStyle='rgba(255,201,74,.8)';g.setLineDash([6,5]);g.lineWidth=2;g.beginPath();g.arc(ox+pp.x*s,oy-BY()*s,rc*s,BY()?0:Math.PI,BY()?Math.PI*2:0);g.stroke();g.setLineDash([]);if(BY()){g.font='22px sans-serif';g.textAlign='center';g.fillText('⛵',ox+pp.x*s,oy-BY()*s+8)}
  Lc().posts.forEach((p,i)=>{g.fillStyle=i===save.post?'#ffc94a':'#fff';g.beginPath();g.arc(ox+p.x*s,oy,11,0,7);g.fill();g.fillStyle='#0b1520';g.font='700 14px "Barlow Condensed",sans-serif';g.fillText(p.m||'ABC'[i],ox+p.x*s,oy+5)});
- if(target){const tx=ox+target.x*s,ty=oy-target.y*s;g.strokeStyle='#ff4b3a';g.lineWidth=3;g.beginPath();g.moveTo(ox+pp.x*s,oy);g.lineTo(tx,ty);g.globalAlpha=.4;g.stroke();g.globalAlpha=1;g.beginPath();g.moveTo(tx-8,ty-8);g.lineTo(tx+8,ty+8);g.moveTo(tx+8,ty-8);g.lineTo(tx-8,ty+8);g.stroke()}
+ if(target){const tx=ox+target.x*s,ty=oy-target.y*s;g.strokeStyle='#ff4b3a';g.lineWidth=3;g.beginPath();g.moveTo(ox+pp.x*s,oy-BY()*s);g.lineTo(tx,ty);g.globalAlpha=.4;g.stroke();g.globalAlpha=1;g.beginPath();g.moveTo(tx-8,ty-8);g.lineTo(tx+8,ty+8);g.moveTo(tx+8,ty-8);g.lineTo(tx-8,ty+8);g.stroke()}
  $('mposts').innerHTML=Lc().posts.map((p,i)=>'<button data-p="'+i+'" class="'+(i===save.post?'on':'')+'"><b>'+p.n+'</b> · '+p.d+'</button>').join('');
- $('minfo').textContent=target?'Punto: '+Math.round(Math.hypot(target.x-pp.x,target.y))+' m, fondale '+depthAt(target.x,target.y).toFixed(1)+' m':'Lanci dritto davanti (gittata '+rc+' m)';
+ $('minfo').textContent=target?'Punto: '+Math.round(Math.hypot(target.x-pp.x,target.y-BY()))+' m, fondale '+depthAt(target.x,target.y).toFixed(1)+' m':'Lanci dritto davanti (gittata '+rc+' m)';
 }
 $('sclose').addEventListener('click',()=>{$('shop').classList.remove('on');hud()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderShop()});
@@ -2799,13 +2830,20 @@ function trollStart(){if(st!=='idle')return;const b=BAITS[save.bait];if(!b||!b.t
  const ty=G('rod').ty;if(!['bigg','barca','popping','spin','casting','surf'].includes(ty)){msg('Per la traina ti serve una canna da barca o da big game',2.4);return}
  troll=1;const px=POSTS[save.post].x;dist=save.acc.guardiano?50:40;cdir={px,dx:0,dy:1};spot={x:px,y:dist,d:+depthAt(px,dist).toFixed(1),lx:0};baseX=W*.5;const tp=tip();cast={t:1,x0:tp.x,y0:tp.y,x1:W*.5,y1:yAt(dist)};landed();onShore=false;$('pull').classList.remove('on');stateText('Traina: la barca va piano, aspetta lo strappo… ('+TSPD[trollSpd]+(save.acc.guardiano?', esca in profondità':'')+')');hud()}
 function trollStop(){if(!troll)return;troll=0;if(st==='waiting')$('back').click();hud()}
+let fc=null;
+const flyM=()=>(1-Math.cos(2*Math.PI*fc.t/1.3))/2*100;
+function cancelFly(txt){if(st!=='flycast')return;st='idle';fc=null;$('power').classList.remove('on');mainBtn('LANCIA');hud();if(txt)msg(txt,2.6);stateText('Tieni premuto LANCIA')}
+function flyTap(){const m=flyM(),q=Math.max(0,1-Math.min(m,100-m)/28);fc.q.push(q);fc.k++;fc.lt=fc.t;
+ if(q<.15){cancelFly('Parrucca! La coda si è aggrovigliata: tocca quando il pallino è in fondo alla barra');return}
+ msg(q>.75?'Perfetto!':q>.45?'Buono':'Un po’ fuori tempo',.7);
+ if(fc.k>=4){const a=fc.q.reduce((x,y)=>x+y,0)/fc.q.length;power=Math.round(25+75*a);fc=null;doCast();if(a>.8)msg('Posata perfetta!',1.2)}}
 function doCast(){
  troll=0;$('power').classList.remove('on');
  const rod=G('rod');dist=4+power/100*(castMax()-4);if(castMax()<rod.cast&&power>85)msg('Vento forte: il lancio è più corto',1.4);$('ptick').style.display='none';
- const px=POSTS[save.post].x;let dx,dy;
+ const px=POSTS[save.post].x,oy=BY();let dx,dy;
  if(Lc().ice){dist=6;cdir={px,dx:0,dy:1};spot={x:px,y:6,d:+depthAt(px,6).toFixed(1),lx:0};const h=holeXY();baseX=h.x;const p=tip();cast={t:0,x0:p.x,y0:p.y,x1:h.x,y1:h.y};st='flying';hud();stateText('Cali l\'esca nel buco nel ghiaccio…');SFX.cast();return}
- if(target){const l=Math.hypot(target.x-px,target.y);dx=(target.x-px)/l;dy=target.y/l;dist*=1+rnd(-.04,.04)}else{dx=rnd(-.12,.12);dy=1;const l=Math.hypot(dx,dy);dx/=l;dy/=l}
- const wx=Math.max(0,Math.min(MW,px+dx*dist)),wy=Math.min(Lc().far?Lc().far-1.5:1e9,Math.max(3,dy*dist));dist=Math.hypot(wx-px,wy);cdir={px,dx:(wx-px)/dist,dy:wy/dist};
+ if(target){const l=Math.hypot(target.x-px,target.y-oy);dx=(target.x-px)/l;dy=(target.y-oy)/l;dist*=1+rnd(-.04,.04)}else{dx=rnd(-.12,.12);dy=1;const l=Math.hypot(dx,dy);dx/=l;dy/=l}
+ const wx=Math.max(0,Math.min(MW,px+dx*dist)),wy=Math.min(Lc().far?Lc().far-1.5:(MH||1e9)-1,Math.max(3,oy+dy*dist));dist=Math.max(3,Math.hypot(wx-px,wy-oy));cdir={px,py:oy,dx:(wx-px)/dist,dy:(wy-oy)/dist};
  spot={x:wx,y:wy,d:+depthAt(wx,wy).toFixed(1),lx:wx-px};
  baseX=Math.max(W*.04,Math.min(W*.88,W*.45+Math.atan2(wx-px,wy)*W*.25));
  const p=tip();cast={t:0,x0:p.x,y0:p.y,x1:baseX,y1:yAt(dist)};
@@ -2896,12 +2934,14 @@ function update(dt){
  if(st==='landing'&&t-landT>.95){st='catch';showCard()}
  SFX.tick(dt,{water:Lc().water,wx:wxNow,t,fight:st==='fight',reel,drag:st==='fight'&&!reel&&lastPull>.3,speed:G('reel').sp,night:tod(now())==='n',menu:$('menu').classList.contains('on')});
  if(msgT&&t>msgT){$('msg').classList.remove('on');msgT=0}
+ if(st==='flycast'&&fc&&fc.t-(fc.lt||0)>3.2){cancelFly('Lancio annullato: con la canna da mosca tocca LANCIA 4 volte, quando il pallino arriva in fondo alla barra')}
+ if(st==='flycast'&&fc){fc.t+=dt;const m=flyM();$('pw').style.width=m+'%';$('dist').textContent=(fc.k<3?'Falso lancio '+(fc.k+1)+'/3':'Posa!')+(m<12||m>88?' · ORA!':'')}
  if(st==='charging'){power+=pdir*dt*80;if(power>=100){power=100;pdir=-1}if(power<=0){power=0;pdir=1}$('pw').style.width=power+'%';$('dist').textContent='Lancio: '+(4+power/100*(G('rod').cast-4)).toFixed(0)+' m'}
  if(st==='flying'){cast.t+=dt;const p=Math.min(1,cast.t/.9);fx=cast.x0+(cast.x1-cast.x0)*p;fy=cast.y0+(cast.y1-cast.y0)*p-Math.sin(p*Math.PI)*H*.22;if(p>=1)landed()}
  if(st==='waiting'){
   if(troll){trollFuel+=dt*6000*tMul/3.6e6*(8+trollSpd*6);if(trollFuel>=1){const c=Math.floor(trollFuel);trollFuel-=c;save.coins=Math.max(0,save.coins-c)}if(Math.random()<dt*7){const side=Math.random()<.5?-1:1,u=Math.random(),y0=H*1.02,y1=yAt(dist);ripples.push({x:W*.5+side*u*W*.22,y:y0+(y1-y0)*u*.55,r:2,max:18+u*10,a:.55})}}
   if(pulling&&dist>4&&!troll){dist=Math.max(4,dist-2.2*G('reel').sp*dt);
-   const wx=Math.max(0,Math.min(MW,cdir.px+cdir.dx*dist)),wy=Math.max(3,cdir.dy*dist);spot={x:wx,y:wy,d:+depthAt(wx,wy).toFixed(1),lx:wx-cdir.px};
+   const wx=Math.max(0,Math.min(MW,cdir.px+cdir.dx*dist)),wy=Math.max(3,(cdir.py||0)+cdir.dy*dist);spot={x:wx,y:wy,d:+depthAt(wx,wy).toFixed(1),lx:wx-cdir.px};
    if(Math.random()<dt*4)ripples.push({x:fx,y:yAt(dist),r:1,max:10,a:.5});
    if(phase==='nib'||phase==='bite'){phase='wait';fish=null;sink=0;ev=t+rnd(3,7);mainBtn('FERRA');msg('Hai spaventato il pesce',1.3)}}
   if(phase!=='bite')sink*=Math.exp(-dt*6);
@@ -2909,8 +2949,8 @@ function update(dt){
   if(onShore&&!landAt(fx,yAt(dist))){onShore=false;ev=t+rnd(3,8)/activity(now());ripples.push({x:fx,y:yAt(dist),r:2,max:20,a:.7});stateText('Esca in acqua: aspetta che abbocchi…')}
   if(Lc().cur&&cast&&phase!=='bite'){const mx=cast.x1+W*.2;if(fx<mx){fx=Math.min(mx,fx+dt*W*.012*Lc().cur*(save.acc.waders?.6:1));baseX=fx}else if(!curMsg){curMsg=1;stateText('La corrente ha portato giù l\'esca: ritira e rilancia a monte')}}
   if(t>=ev&&hasBait){
-   if(phase==='wait'){const ac=activity(now())*(save.acc.eco&&Lc().water==='s'&&Lc().dmax>=12?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1)*(troll?1.3*(save.acc.divergenti?1.25:1):1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=troll?0:fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
-   else if(phase==='nib'){if(nib>0){nib--;sink=4;ripples.push({x:fx,y:yAt(dist),r:1,max:14,a:.6});ev=t+rnd(.7,1.4);stateText('Qualcosa tocca…')}else{phase='bite';sink=16;ripples.push({x:fx,y:yAt(dist),r:2,max:30,a:.9});burst(fx,yAt(dist),10,(3/Math.max(3,dist))**.4*.7);ev=t+(fish.k==='orata'?1:1.3)*(tod(now())==='n'&&!save.acc.starlight?(save.acc.frontale?.8:.6):1)*(save.acc.galle?1.3:1)*(save.acc.avvisatore&&(G('rod').feed||G('rod').ty==='carp')?1.4:1)*(save.acc.polar&&tod(now())==='d'?1.15:1);vib(150);SFX.bite();msg('ABBOCCATO!',1.3);mainBtn('FERRA',true);stateText('Ferra adesso!')}}
+   if(phase==='wait'){const ac=activity(now())*(save.acc.eco&&((Lc().water==='s'&&Lc().dmax>=12)||BY())?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1)*(troll?1.3*(save.acc.divergenti?1.25:1):1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=troll||BAITS[save.bait].dry?0:fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
+   else if(phase==='nib'){if(nib>0){nib--;sink=4;ripples.push({x:fx,y:yAt(dist),r:1,max:14,a:.6});ev=t+rnd(.7,1.4);stateText('Qualcosa tocca…')}else{phase='bite';sink=16;ripples.push({x:fx,y:yAt(dist),r:2,max:30,a:.9});burst(fx,yAt(dist),10,(3/Math.max(3,dist))**.4*.7);ev=t+(fish.k==='orata'?1:1.3)*(tod(now())==='n'&&!save.acc.starlight?(save.acc.frontale?.8:.6):1)*(save.acc.galle?1.3:1)*(save.acc.avvisatore&&(G('rod').feed||G('rod').ty==='carp')?1.4:1)*(save.acc.polar&&tod(now())==='d'?1.15:1);if(BAITS[save.bait].dry){ev=t+(ev-t)*.8;ripples.push({x:fx,y:yAt(dist),r:3,max:46,a:1})}vib(150);SFX.bite();msg(BAITS[save.bait].dry?'BOLLATA!':'ABBOCCATO!',1.3);mainBtn('FERRA',true);stateText('Ferra adesso!')}}
    else if(phase==='bite'){phase='wait';fish=null;hasBait=false;sink=0;ev=Infinity;useBait();mainBtn('FERRA');msg("Ti ha mangiato l'esca",1.8);stateText('Niente esca: ritira e rilancia')}
   }
  }
@@ -2970,6 +3010,7 @@ function drawWater(){
  for(const s of spark){const a=Math.sin(s.age/s.life*Math.PI)*.55,k=(3/s.d)**.6,y=yAt(s.d);cx.strokeStyle='rgba('+(phNow==='notte'||phNow==='sera'?'255,220,150':phNow==='tramonto'?'255,214,170':phNow==='alba'?'255,215,220':'255,255,255')+','+(phNow==='notte'?a*.45:a)+')';cx.lineWidth=Math.max(.6,2.4*k);cx.beginPath();cx.moveTo(s.x*W,y);cx.lineTo(s.x*W+4+28*k,y);cx.stroke()}
  if(wxNow==='pioggia'){cx.strokeStyle='rgba(210,220,235,.35)';cx.lineWidth=1;cx.beginPath();for(const r of rain){r.y+=.03*r.v;r.x-=.004;if(r.y>1){r.y=0;r.x=Math.random()*1.1}const x=r.x*W,y=r.y*H;cx.moveTo(x,y);cx.lineTo(x-3,y+14)}cx.stroke()}
  for(const d of drops){cx.fillStyle='rgba(235,245,255,'+Math.min(.9,d.l*1.4)+')';cx.beginPath();cx.arc(d.x,d.y,d.r,0,Math.PI*2);cx.fill()}
+ if(BY()){drawBoatEdge();if(save.acc.eco)drawEcho()}
  if(obsMode){cx.save();cx.setLineDash([5,4]);cx.lineWidth=2;cx.strokeStyle='#ffcf4a';const l=Lc(),c=cover();for(const o of obsList()){const x=c.ox+o[0]*l.iw*c.s,y=c.oy+o[1]*l.ih*c.s;cx.beginPath();cx.arc(x,y,o[2]*l.iw*c.s,0,7);cx.stroke()}cx.restore()}
  for(const r of ripples){cx.strokeStyle='rgba(255,255,255,'+Math.max(0,r.a)+')';cx.lineWidth=1.3;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.28,0,0,Math.PI*2);cx.stroke()}
 }
@@ -4018,6 +4059,7 @@ $('scopy').addEventListener('click',()=>{const v=$('scode').value;try{navigator.
 $('sload').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('sin').value.trim()))));if(typeof o!=='object'||o.coins==null)throw 0;localStorage.setItem('pescaLaguna',JSON.stringify(o));$('smsg').textContent='Salvataggio caricato: riapro il gioco…';setTimeout(()=>location.reload(),600)}catch(e){$('smsg').textContent='Codice non valido: controlla di averlo incollato tutto.'}});
 $('sclose2').addEventListener('click',()=>$('savep').classList.remove('on'));
 $('m-snd').textContent='Suoni: '+(SFX.on?'sì':'no');
+$('tools').addEventListener('pointerdown',()=>cancelFly(),true);
 cv.addEventListener('pointerdown',e=>{if(obsMode&&st==='idle'){e.preventDefault();obsTap(e.clientX,e.clientY)}});
 $('m-obs').addEventListener('click',()=>{obsMode=!obsMode;$('m-obs').textContent=obsMode?'Segna ostacoli: sì':'Segna ostacoli';if(obsMode){$('menu').classList.remove('on');hud();msg('Tocca la foto dove c’è un palo, una barca o un sasso: diventa un ostacolo. Ritocca per toglierlo. Per finire: Menu › Segna ostacoli',4.5)}});
 $('m-snd').addEventListener('click',()=>{SFX.init();$('m-snd').textContent='Suoni: '+(SFX.toggle()?'sì':'no')});
